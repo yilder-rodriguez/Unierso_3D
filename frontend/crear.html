@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Crea tu universo ✦</title>
+  <meta name="theme-color" content="#000000" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Space+Grotesk:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilos.css" />
+  <style>
+    html, body { overflow: auto; }
+    body { min-height: 100%; display: grid; place-items: center; padding: 24px;
+           background: radial-gradient(ellipse at 30% 20%, #2a1240 0%, transparent 55%),
+                       radial-gradient(ellipse at 80% 90%, #0f1d4a 0%, transparent 50%), #000; }
+    .tarjeta { width: min(460px, 100%); padding: 34px 28px; border-radius: 26px; background: var(--vidrio);
+               border: 1px solid var(--borde); backdrop-filter: blur(18px); box-shadow: 0 30px 80px -20px #000; }
+    h1 { font-family: var(--f-serif); font-weight: 500; font-size: 2.4rem; line-height: 1.05; margin: 8px 0 24px; }
+    label { display: block; font-size: .8rem; letter-spacing: .08em; color: var(--suave); margin: 16px 0 6px; }
+    input, textarea { width: 100%; padding: 13px 15px; border-radius: 14px; font: inherit; color: var(--blanco);
+                      background: rgba(255,255,255,.05); border: 1px solid var(--borde); outline: none; transition: border-color .3s; }
+    input:focus, textarea:focus { border-color: var(--rosa); }
+    textarea { resize: vertical; min-height: 70px; }
+    .contador { float: right; font-size: .72rem; color: var(--suave); }
+    form .boton { width: 100%; margin-top: 24px; }
+    .resultado { margin-top: 22px; padding: 16px; border-radius: 16px; background: rgba(255,111,181,.1);
+                 border: 1px solid rgba(255,111,181,.35); word-break: break-all; }
+    .resultado a { color: var(--oro); }
+    .resultado .fila { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .resultado .boton { flex: 1; padding: 10px 14px; font-size: .85rem; word-break: normal; white-space: nowrap; color: var(--blanco); }
+  </style>
+</head>
+<body>
+  <main class="tarjeta">
+    <p class="panel__etiqueta">✦ crea tu propio universo</p>
+    <h1>¿Para quién es este universo?</h1>
+
+    <form id="formulario" autocomplete="off">
+      <label for="para">Su nombre <span class="contador" id="cPara">0/40</span></label>
+      <input id="para" name="para" maxlength="40" required placeholder="Ej: Valentina" />
+
+      <label for="mensaje">Mensaje final <span class="contador" id="cMensaje">0/120</span></label>
+      <textarea id="mensaje" name="mensaje" maxlength="120" required placeholder="Ej: eres mi universo entero"></textarea>
+
+      <label for="de">Tu nombre (opcional) <span class="contador" id="cDe">0/40</span></label>
+      <input id="de" name="de" maxlength="40" placeholder="Ej: Yilder" />
+
+      <button class="boton" type="submit">Crear link ✦</button>
+    </form>
+
+    <div id="resultado" class="resultado" hidden>
+      <p>¡Listo! Este es el link:</p>
+      <a id="link" target="_blank" rel="noopener"></a>
+      <div class="fila">
+        <button id="copiar" class="boton boton--fantasma" type="button">Copiar</button>
+        <a id="whatsapp" class="boton" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/crear.js"></script>
+</body>
+</html>
