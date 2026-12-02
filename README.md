@@ -120,7 +120,7 @@ Después abre **http://localhost:8000**. Si solo quieres ver la página, abre `f
 
 <div align="center">
 
-Hecho con 💖 y mucho código por **Yilder Rodriguez** · CodeFusion YD
+Hecho con 💖 y mucho código por **Yilder Rodriguez** · 
 
 *Si te gustó, regálale una ⭐ al repo.*
 
