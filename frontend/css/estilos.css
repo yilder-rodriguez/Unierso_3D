@@ -1,5 +1,5 @@
 /* =====================================================================
-   UNIVERSO DE TI — estilos.css
+   UNIVERSO 3D — estilos.css
    ===================================================================== */
 :root {
   --blanco: #f6f3ff;
@@ -172,44 +172,6 @@ button, a { font: inherit; color: inherit; cursor: pointer; border: 0; backgroun
 .final__mensaje::after { content: " ♥"; color: var(--rosa); }
 .final__de { font-size: .85rem; letter-spacing: .15em; color: var(--oro); min-height: 1em; }
 .final__botones { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
-
-.final__contador { font-size: .9rem; color: var(--rosa); letter-spacing: .04em; min-height: 1em; }
-.final__privacidad { margin-top: 10px; font-size: .68rem; color: var(--suave); opacity: .7; }
-
-/* ===================== TERMINAL ===================== */
-.terminal {
-  position: fixed; inset: 0; z-index: 16;
-  display: grid; place-items: center; padding: 16px;
-  background: rgba(0, 0, 0, .55);
-  transition: opacity .8s var(--ease), filter .9s var(--ease), transform .9s var(--ease);
-}
-.terminal.visible { opacity: 1; }
-.terminal.saliendo { opacity: 0; filter: blur(14px) brightness(2.5); transform: scale(1.08); }
-.terminal__ventana {
-  width: min(560px, 100%);
-  max-height: calc(100vh - 32px);
-  overflow: hidden;
-  border-radius: 14px;
-  background: rgba(6, 8, 14, .92);
-  border: 1px solid rgba(120, 255, 170, .22);
-  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 30px 80px -10px rgba(0,0,0,.9), 0 0 60px -10px rgba(80, 255, 150, .25);
-  font-family: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
-}
-.terminal__barra { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: rgba(255,255,255,.04); border-bottom: 1px solid rgba(255,255,255,.06); }
-.terminal__barra span { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
-.terminal__barra span:nth-child(2) { background: #febc2e; }
-.terminal__barra span:nth-child(3) { background: #28c840; }
-.terminal__barra p { margin-left: auto; margin-right: auto; font-size: .72rem; color: rgba(255,255,255,.45); transform: translateX(-20px); }
-.terminal__cuerpo { padding: 14px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.terminal__log { align-self: stretch; font-size: .78rem; line-height: 1.55; color: #7dffb0; text-shadow: 0 0 8px rgba(125, 255, 176, .45); white-space: pre-wrap; word-break: break-word; }
-.terminal__linea.rosa { color: var(--rosa); text-shadow: 0 0 8px rgba(255, 111, 181, .5); }
-.terminal__linea.ok { color: #fff; }
-.terminal__arte { display: block; max-width: 100%; height: auto; }
-.terminal__ventana::after {               /* líneas de monitor viejo */
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
-}
-.terminal__ventana { position: relative; }
 
 /* ===================== EFECTOS ===================== */
 .destello { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0; }

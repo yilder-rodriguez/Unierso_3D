@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Universo de Ti ✦</title>
-  <meta name="description" content="Universo de Ti: un universo en 3D hecho con código, con tu nombre y tu foto escritos en las estrellas." />
+  <title>Un universo para ti ✦</title>
+  <meta name="description" content="Un universo en 3D hecho con código." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@700&family=Space+Grotesk:wght@300;400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/estilos.css" />
 </head>
 <body>
@@ -21,7 +21,7 @@
   <!-- ===================== INTRO ===================== -->
   <section id="intro" class="intro">
     <div class="intro__contenido">
-      <p class="intro__etiqueta">✦ universo de ti ✦</p>
+      <p class="intro__etiqueta">✦ una experiencia en 3D ✦</p>
       <h1 class="intro__titulo">Un universo<br />para <span id="introPara">ti</span></h1>
 
       <div class="carga">
@@ -39,7 +39,7 @@
 
   <div id="hud" class="hud oculto">
     <header class="hud__arriba">
-      <span class="marca">✦ Universo de Ti</span>
+      <span class="marca">✦ Universo</span>
       <div class="hud__botones">
         <button id="btnVista" class="icono" type="button" title="Vista general">◎</button>
         <button id="btnSonido" class="icono" type="button" title="Sonido">🔊</button>
@@ -67,33 +67,16 @@
   <!-- Textos de la historia -->
   <div id="narrativa" class="narrativa"></div>
 
-  <!-- Terminal que "compila" el recuerdo en ASCII -->
-  <section id="terminal" class="terminal oculto" aria-hidden="true">
-    <div class="terminal__ventana">
-      <div class="terminal__barra">
-        <span></span><span></span><span></span>
-        <p>recuerdo.exe</p>
-      </div>
-      <div class="terminal__cuerpo">
-        <div id="terminalLog" class="terminal__log"></div>
-        <canvas id="terminalArte" class="terminal__arte"></canvas>
-      </div>
-    </div>
-  </section>
-
   <!-- Pantalla final -->
   <section id="final" class="final oculto">
     <p class="final__para"><span id="finalPara"></span></p>
     <p id="finalMensaje" class="final__mensaje"></p>
     <p id="finalDe" class="final__de"></p>
-    <p id="finalContador" class="final__contador"></p>
     <div class="final__botones">
-      <button id="btnAlternar" class="boton boton--fantasma" type="button" data-viendo="foto" hidden>✦ Ver nombre</button>
       <button id="btnRepetir" class="boton boton--fantasma" type="button">↺ Ver de nuevo</button>
       <button id="btnCompartir" class="boton" type="button">Compartir ✦</button>
       <a class="boton boton--fantasma" href="crear.html">Crear el tuyo</a>
     </div>
-    <p class="final__privacidad">🔒 Este universo vive solo dentro de su link. No se guarda en ningún servidor.</p>
   </section>
 
   <div id="destello" class="destello"></div>

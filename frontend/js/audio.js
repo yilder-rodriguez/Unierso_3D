@@ -7,17 +7,13 @@
 const ARCHIVOS = {
   musica: "audio/musica.mp3",       // ambiente del sistema solar
   vacio: "audio/vacio.mp3",         // drone oscuro (universo sin ti)
-  renacer: "audio/renacer.mp3",     // final: luminosa
-  piano: "audio/piano.mp3",         // final: piano suave
-  epica: "audio/epica.mp3",         // final: épica
+  renacer: "audio/renacer.mp3",     // música luminosa del final
   whoosh: "audio/whoosh.mp3",
   latido: "audio/latido.mp3",
   boom: "audio/boom.mp3",
   bigbang: "audio/bigbang.mp3",
   clic: "audio/clic.mp3",
-  tecla: "audio/tecla.mp3",         // teclado de la terminal
 };
-const FINALES = ["renacer", "piano", "epica"];
 
 export function crearAudio() {
   let ctx = null;
@@ -40,10 +36,10 @@ export function crearAudio() {
     busMusica.connect(filtro);
   }
 
-  /** Descarga y decodifica los sonidos (solo la música final elegida). alProgreso(0..1) */
-  async function cargar(alProgreso = () => {}, musicaFinal = "renacer") {
+  /** Descarga y decodifica todos los sonidos. alProgreso(0..1) */
+  async function cargar(alProgreso = () => {}) {
     asegurarContexto();
-    const nombres = Object.keys(ARCHIVOS).filter((n) => !FINALES.includes(n) || n === musicaFinal);
+    const nombres = Object.keys(ARCHIVOS);
     let listos = 0;
     await Promise.all(nombres.map(async (n) => {
       try {

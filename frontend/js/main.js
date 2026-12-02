@@ -1,5 +1,5 @@
 /* =====================================================================
-   UNIVERSO DE TI — main.js
+   UNIVERSO 3D — main.js
    Director de la historia:
    INTRO → SISTEMA SOLAR (explorar) → TIERRA → 💥 EXPLOSIÓN
    → VACÍO → COLAPSO → ✨ BIG BANG → GALAXIA CON SU NOMBRE
@@ -11,44 +11,28 @@ import { crearSistemaSolar } from "./sistemaSolar.js";
 import { crearExplosion } from "./explosion.js";
 import { crearBigBang } from "./bigbang.js";
 import { crearAudio } from "./audio.js";
-import { decodificar, limpiarDatos, textoContador } from "./enlace.js";
-import { correrTerminal } from "./terminal.js";
 import {
   $, esperar, decir, destello, mostrar, crearEtiquetas,
   mostrarPanel, ocultarPanel, crearMenu, marcarMenu, avisar,
 } from "./ui.js";
 
-/* ---------- 1. Dedicatoria ----------
-   Prioridad:
-   a) #u=...  → todo viene DENTRO del link (foto incluida). No hay servidor.
-   b) ?d=...  → link corto del backend opcional (Railway).
-   c) ?para=&msg=&de=  → parámetros simples.                              */
+/* ---------- 1. Dedicatoria (link personalizado o parámetros de la URL) ---------- */
 async function obtenerDedicatoria() {
   const q = new URLSearchParams(location.search);
-  let datos = limpiarDatos({ para: q.get("para"), mensaje: q.get("msg"), de: q.get("de") });
-  let foto = null;
-
-  const hash = new URLSearchParams(location.hash.slice(1));
-  if (hash.get("u")) {
-    const r = await decodificar(hash.get("u"));
-    datos = r.datos;
-    if (r.fotoUrl) foto = await cargarImagen(r.fotoUrl);
-  } else if (q.get("d")) {
+  const base = {
+    para: q.get("para") || "ti",
+    de: q.get("de") || "",
+    mensaje: q.get("msg") || "eres mi universo entero",
+  };
+  const id = q.get("d");
+  if (id) {
     try {
-      const r = await fetch(`/api/dedicatorias/${encodeURIComponent(q.get("d"))}`);
-      if (r.ok) datos = limpiarDatos(await r.json());
-    } catch { /* sin backend */ }
+      const r = await fetch(`/api/dedicatorias/${encodeURIComponent(id)}`);
+      if (r.ok) Object.assign(base, await r.json());
+    } catch { /* sin backend: usamos lo de la URL */ }
   }
-  return { ...datos, foto };
-}
-
-function cargarImagen(url) {
-  return new Promise((ok, mal) => {
-    const img = new Image();
-    img.onload = () => ok(img);
-    img.onerror = mal;
-    img.src = url;
-  });
+  for (const k of ["para", "de", "mensaje"]) base[k] = String(base[k]).trim().slice(0, 120);
+  return base;
 }
 
 /* ---------- 2. Arranque ---------- */
@@ -66,13 +50,7 @@ async function iniciar() {
   };
 
   try {
-    try {
-      dedicatoria = await obtenerDedicatoria();
-    } catch (e) {
-      console.error(e);
-      textoCarga.textContent = "Este link está incompleto o dañado. Pídele a quien te lo envió que lo copie completo.";
-      return;
-    }
+    dedicatoria = await obtenerDedicatoria();
     $("#introPara").textContent = dedicatoria.para;
     document.title = `Un universo para ${dedicatoria.para} ✦`;
     progreso(0.1);
@@ -90,7 +68,7 @@ async function iniciar() {
     motor.renderer.compile(motor.scene, motor.camera);
     progreso(0.45);
 
-    await audio.cargar((v) => progreso(0.45 + v * 0.55), dedicatoria.musica);
+    await audio.cargar((v) => progreso(0.45 + v * 0.55));
     progreso(1);
 
     prepararInteraccion(datos);
@@ -146,12 +124,6 @@ function prepararInteraccion(datos) {
   });
   $("#btnRepetir").addEventListener("click", () => location.reload());
   $("#btnCompartir").addEventListener("click", compartir);
-  $("#btnAlternar").addEventListener("click", () => {
-    const verFoto = $("#btnAlternar").dataset.viendo !== "foto";
-    if (verFoto) bigbang.verFoto(); else bigbang.verNombre();
-    $("#btnAlternar").dataset.viendo = verFoto ? "foto" : "nombre";
-    $("#btnAlternar").textContent = verFoto ? "✦ Ver nombre" : "✦ Ver foto";
-  });
 }
 
 /* ---------- 4. Entrar al universo ---------- */
@@ -286,11 +258,9 @@ async function historia() {
   gsap.set(motor.post.uSat, { value: 1 });
   bigbang.detonar();
   sistema.renacerEstrellas(8);
-  setTimeout(() => audio.musica(dedicatoria.musica, 4, 0.75), 1800);
+  setTimeout(() => audio.musica("renacer", 4, 0.75), 1800);
 
-  // en celular (pantalla vertical) la cámara se aleja para que quepan el nombre y la foto
-  const vertical = motor.camera.aspect < 0.8;
-  const final = vertical ? new THREE.Vector3(0, 24, 66) : new THREE.Vector3(0, 17, 40);
+  const final = new THREE.Vector3(0, 17, 40);
   motor.moverA(final, new THREE.Vector3(0, 0, 0), 9, "power2.inOut");
   await esperar(3500);
   await decir("Pero contigo…", { duracion: 1400, clase: "luz" });
@@ -298,34 +268,15 @@ async function historia() {
 
   /* --- acto 7: su nombre en las estrellas --- */
   bigbang.formarNombre(dedicatoria.para, final, 5);
-  await esperar(6000);
-  const contador = textoContador(dedicatoria.fecha);
-  if (contador) await decir(`${contador}…`, { duracion: 2000, clase: "luz" });
-
-  /* --- acto 8: la terminal compila el recuerdo (ASCII) --- */
-  await correrTerminal({
-    imagen: dedicatoria.foto,
-    para: dedicatoria.para,
-    alSonar: () => audio.efecto("tecla", 0.25, 0.9 + Math.random() * 0.3),
-  });
-
-  /* --- acto 9: la foto hecha de estrellas --- */
-  if (dedicatoria.foto) {
-    audio.efecto("whoosh", 0.7, 0.7);
-    bigbang.formarFoto(dedicatoria.foto, final, 6, vertical ? 13 : 5);
-    await esperar(6500);
-  }
+  await esperar(4500);
 
   modo = "final";
   $("#finalPara").textContent = dedicatoria.para;
   $("#finalMensaje").textContent = dedicatoria.mensaje;
   $("#finalDe").textContent = dedicatoria.de ? `— ${dedicatoria.de}` : "";
-  $("#finalContador").textContent = contador ? `${contador} ♥` : "";
-  $("#btnAlternar").hidden = !dedicatoria.foto;
   mostrar("#final");
   motor.bloquear(false);
-  // con foto no gira solo, para verla de frente (igual se puede mover con el dedo)
-  motor.controls.autoRotate = !dedicatoria.foto;
+  motor.controls.autoRotate = true;
   motor.controls.autoRotateSpeed = 0.35;
 }
 
