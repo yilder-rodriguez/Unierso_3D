@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """
 ==============================================================================
-  UNIVERSO 3D — generar_sonidos.py
+  UNIVERSO DE TI — generar_sonidos.py
   Crea TODOS los sonidos del proyecto con matemáticas (síntesis):
   nada de descargar audios con derechos de autor.
 
     musica.mp3   ambiente melancólico del sistema solar (loop)
     vacio.mp3    drone oscuro del "universo sin ti" (loop)
-    renacer.mp3  música luminosa del final, con campanitas (loop)
+    renacer.mp3  final: música luminosa con campanitas (loop)
+    piano.mp3    final: piano suave (loop)
+    epica.mp3    final: épica con tambores (loop)
+    tecla.mp3    teclado de la terminal
     whoosh.mp3   viento al volar la cámara
     latido.mp3   corazón (lub-dub)
     boom.mp3     la explosión de la Tierra
@@ -284,10 +287,74 @@ def clic():
     return reverb(normalizar(x), 0.8, 0.3)
 
 
+
+def nota_piano(f, dur=3.0, fuerza=1.0):
+    """Piano sencillo: armónicos que se apagan a distinta velocidad + golpe del martillo."""
+    t = tiempo(dur)
+    x = np.zeros_like(t)
+    for k, (amp, caida) in enumerate([(1.0, 1.6), (0.45, 2.4), (0.25, 3.2), (0.12, 4.5), (0.06, 6.0)], start=1):
+        x += amp * np.sin(2 * np.pi * f * k * (1 + 0.0004 * k * k) * t) * np.exp(-t * caida)
+    martillo = rng.standard_normal(len(t)) * np.exp(-t * 90) * 0.08
+    return (x + martillo) * fuerza * envolvente(len(t), 0.003, 0.3)
+
+
+def piano():
+    """F – C – Dm – Bb en arpegios lentos, íntimo."""
+    acordes = [["F2", "C3", "F3", "A3", "C4", "F4"], ["C2", "G2", "C3", "E3", "G3", "C4"],
+               ["D2", "A2", "D3", "F3", "A3", "D4"], ["A#1", "F2", "A#2", "D3", "F3", "A#3"]]
+    melodia = [["A4", "C5"], ["G4", "E4"], ["F4", "A4"], ["D4", "F4"]]
+    paso = 0.42
+    dur_acorde = paso * 16
+    total = dur_acorde * len(acordes) + 3
+    x = np.zeros(int(total * SR))
+    for i, a in enumerate(acordes):
+        base = i * dur_acorde
+        mezclar_en(x, nota_piano(nota(a[0]), 6, 0.9), base)
+        patron = [1, 2, 3, 4, 5, 4, 3, 2] * 2
+        for k, idx in enumerate(patron):
+            mezclar_en(x, nota_piano(nota(a[idx]) * 2, 3, 0.35 + 0.1 * (k % 4 == 0)), base + k * paso)
+        for k, n in enumerate(melodia[i]):
+            mezclar_en(x, nota_piano(nota(n) * 2, 4, 0.5), base + k * dur_acorde / 2 + paso)
+    x = paso_bajo_rapido(x, 5000)
+    return loop_perfecto(reverb(normalizar(x), 3, 0.38))
+
+
+def tambor(dur=1.6, f0=70):
+    t = tiempo(dur)
+    f = f0 * (1 + 1.5 * np.exp(-t * 30))
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 4.5)
+    x += paso_bajo_rapido(rng.standard_normal(len(t)), 1200) * np.exp(-t * 25) * 0.6
+    return np.tanh(x * 1.8)
+
+
+def epica():
+    """Am – F – C – G con cuerdas grandes y tambores tipo taiko."""
+    acordes = [["A2", "E3", "A3", "C4", "E4", "A4"], ["F2", "C3", "F3", "A3", "C4", "F4"],
+               ["C3", "G3", "C4", "E4", "G4", "C5"], ["G2", "D3", "G3", "B3", "D4", "G4"]]
+    dur_acorde = 6.0
+    total = dur_acorde * len(acordes) + 3
+    x = np.zeros(int(total * SR))
+    for i, a in enumerate(acordes):
+        mezclar_en(x, pad([nota(n) for n in a], dur_acorde + 3, 1.6) * 0.6, i * dur_acorde)
+        mezclar_en(x, pad([nota(a[0]) / 2], dur_acorde + 2, 0.5) * 0.5, i * dur_acorde)
+        for k, (cuando, fuerza) in enumerate([(0, 1.0), (1.5, 0.6), (3.0, 0.9), (4.25, 0.5), (4.75, 0.7)]):
+            mezclar_en(x, tambor() * fuerza * 0.9, i * dur_acorde + cuando)
+    x = paso_bajo_rapido(x, 7000)
+    return loop_perfecto(reverb(normalizar(x), 2.5, 0.3))
+
+
+def tecla():
+    t = tiempo(0.09)
+    x = paso_bajo_rapido(rng.standard_normal(len(t)), 4000) * np.exp(-t * 120)
+    x += np.sin(2 * np.pi * 1800 * t) * np.exp(-t * 200) * 0.4
+    return normalizar(x)
+
+
 # ----------------------------------------------------------------------------
 if __name__ == "__main__":
     print(f"Generando sonidos en {SALIDA} ...")
     for nombre, f in [("clic", clic), ("latido", latido), ("whoosh", whoosh), ("boom", boom),
-                      ("bigbang", bigbang), ("vacio", vacio), ("musica", musica), ("renacer", renacer)]:
+                      ("bigbang", bigbang), ("vacio", vacio), ("musica", musica), ("renacer", renacer),
+                      ("piano", piano), ("epica", epica), ("tecla", tecla)]:
         guardar(nombre, f())
     print("Listo ✦")

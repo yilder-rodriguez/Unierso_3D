@@ -254,7 +254,11 @@ void main(){
 export const VERT_BIGBANG = /* glsl */ `
 uniform float uTime;
 uniform float uNombre;
+uniform float uFoto;
 uniform float uPixel;
+attribute vec3 aFoto;
+attribute vec3 aFotoCol;
+attribute float aEsFoto;
 attribute vec3 aGal;
 attribute vec3 aDir;
 attribute vec3 aNom;
@@ -291,14 +295,25 @@ void main(){
   n = n * n * (3.0 - 2.0 * n);
   p = mix(p, aNom, n);
 
+  // 5) y otras viajan a dibujar la FOTO (cada estrella = un pixel)
+  float f = clamp(uFoto * 1.25 - aAzar * 0.25, 0.0, 1.0) * aEsFoto;
+  f = f * f * (3.0 - 2.0 * f);
+  p = mix(p, aFoto, f);
+  p += (1.0 - f) * f * 2.5 * vec3(sin(aAzar * 50.0), cos(aAzar * 70.0), sin(aAzar * 90.0));
+
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
 
   float calor = 1.0 - smoothstep(0.0, 3.5, t);
-  gl_PointSize = aTam * uPixel * (1.0 + calor * 2.0) * (60.0 / -mv.z);
+  float tam = aTam * uPixel * (1.0 + calor * 2.0) * (60.0 / -mv.z);
+  gl_PointSize = mix(tam, 1.9 * uPixel * (60.0 / -mv.z), f);
   vColor = mix(aColor, vec3(1.0, 0.95, 0.85) * 2.5, calor);
   vColor = mix(vColor, vec3(1.0, 0.72, 0.88) * 1.8, n);
+  vColor = mix(vColor, aFotoCol, f);
   vBrillo = 0.8 + 0.2 * sin(t * 3.0 + aAzar * 40.0);
+  // la galaxia se atenúa para que la foto resalte
+  vBrillo *= 1.0 - 0.75 * uFoto * (1.0 - aEsFoto);
+  vBrillo = mix(vBrillo, 1.0, f);
 }
 `;
 
